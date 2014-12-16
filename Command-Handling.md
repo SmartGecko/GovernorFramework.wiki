@@ -32,3 +32,40 @@ class HireEmployeeCommand
 }
 ```
 
+## Command gateways
+
+A command gateway is a convenience wrapper of the ```Governor\Framework\CommandHandling\CommandBusInterface``` that wraps the Command payload in a  ```Governor\Framework\CommandHandling\GenericCommandMessage```. 
+
+## Command bus
+
+The command bus is responsible for the actual dispatch of the command to the correct handler as well as for the registration of the command handlers. The relation between commands and command handlers is 1..1, each command has exactly one handler registered. If multiple handlers would be provided for the same command the later will overwrite the subscription. 
+
+The commands can be intercepted using the two built in mechanisms
+
+1. Implementations of ```Governor\Framework\CommandHandling\CommandDispatchInterceptorInterface``` will be executed before a UnitOfWork has been started making it suitable for pre dispatch scenarios like validation and auditing.
+2. Implementations of ```Governor\Framework\CommandHandling\CommandHandlerInterceptorInterface``` are executed after the UnitOfWork has been started and they are given a reference to it.
+
+To subscribe/unsubscribe a command handler to a command bus the following methods are available
+
+```php
+interface CommandBusInterface
+{
+    public function subscribe($commandName, CommandHandlerInterface $handler);
+   
+    public function unsubscribe($commandName, CommandHandlerInterface $handler);
+}
+```
+
+The methods expect the FQCN of the command and an instance of the ```CommandHandlerInterface``` that handles them.
+
+## Command handler
+
+Each command handler has to implement the  ```Governor\Framework\CommandHandling\CommandHandlerInterface``` interface which defines one method
+
+```php
+interface CommandHandlerInterface
+{
+    public function handle(CommandMessageInterface $commandMessage,
+            UnitOfWorkInterface $unitOfWork);
+}
+```
