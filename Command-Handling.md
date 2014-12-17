@@ -69,3 +69,26 @@ interface CommandHandlerInterface
             UnitOfWorkInterface $unitOfWork);
 }
 ```
+
+A sample implementation of this interface could look like this
+
+```php
+class EmployeeHandler implements CommandHandlerInterface
+{
+    public function handle(CommandMessageInterface $commandMessage,
+            UnitOfWorkInterface $unitOfWork)
+    {
+        if ($commandMessage->getPayload() === HireEmployeeCommand::class) {
+            // hire an employee
+        } else if ($commandMessage->getPayload() === FireEmployeeCommand::class) {
+            // fire that sucker
+        }
+    }
+}
+```
+
+The framework provides a more cleaner way using its annotated command handler implementations.
+
+### Annotated command handler
+
+You can turn any class into a command handler using the ```@Governor\Framework\Annotations\CommandHandler``` annotation. 
